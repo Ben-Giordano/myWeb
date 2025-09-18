@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Switching Smart Intake – AGID Plain</title>
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#F5F5F5;
+      --text:#1A1A1A;
+      --muted:#4B5563;
+      --border:#D0D0D0;
+      --brand:#0066CC;
+      --brand-dark:#004F99;
+      --brand-ring:#99C2FF;
+      --blue-50:#F0F6FF;
+      --blue-200:#B3D1FF;
+      --badge-bg:#EEF4FF;
+      --badge-text:#003366;
+      --danger:#B91C1C;
+      --amber-50:#FFFBEB;
+      --amber-200:#FDE68A;
+      --white:#FFFFFF;
+      --radius:12px;
+      --shadow:0 1px 1px rgba(0,0,0,0.02), 0 2px 4px rgba(0,0,0,0.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    .container{max-width:1140px;margin:0 auto;padding:24px 24px 40px}
+    h1{font-size:28px;margin:0}
+    h2{font-size:20px;margin:0}
+    h3{font-size:18px;margin:0}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .space{height:8px}
+    .badge{display:inline-flex;align-items:center;gap:6px;background:var(--badge-bg);color:var(--badge-text);border-radius:999px;padding:4px 8px;font-size:12px}
+    .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card.p{padding:24px}
+    .btn{appearance:none;border:0;border-radius:10px;height:44px;padding:0 16px;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:600;cursor:pointer}
+    .btn:focus{outline:3px solid var(--brand-ring);outline-offset:2px}
+    .btn-primary{background:var(--brand);color:#fff}
+    .btn-primary:hover{background:var(--brand-dark)}
+    .btn-secondary{background:#fff;border:1px solid #6F7C91;color:var(--text)}
+    .btn-secondary:hover{background:#EEF4FF}
+    .tabbar{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 12px;cursor:pointer}
+    .tab.active{outline:3px solid var(--brand-ring)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:2fr 1fr 1fr}}
+    .label{display:block;font-size:14px;font-weight:600;color:#111}
+    .input{width:100%;height:44px;border:1px solid var(--border);border-radius:10px;padding:0 12px}
+    .input:focus{outline:3px solid var(--brand-ring);outline-offset:2px}
+    select.input{padding-right:32px}
+    .hint{font-size:12px;color:var(--muted);margin-top:4px}
+    .step{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:10px 12px}
+    .step.current{box-shadow:0 0 0 3px var(--brand-ring) inset}
+    .stepper{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+    @media(min-width:900px){.stepper.cols-5{grid-template-columns:repeat(5,1fr)}.stepper.cols-4{grid-template-columns:repeat(4,1fr)}}
+    .note{background:var(--blue-50);border:1px solid var(--blue-200);padding:12px;border-radius:10px;font-size:14px}
+    .alert{background:var(--amber-50);border:1px solid var(--amber-200);padding:12px;border-radius:10px;font-size:14px}
+    .muted{color:var(--muted);font-size:14px}
+    .hidden{display:none !important}
+    ul{margin:0;padding-left:22px}
+    li{margin:4px 0}
+    .icon{width:16px;height:16px;display:inline-block;vertical-align:middle}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <div class="row">
+        <h1>Switching – Smart Intake (AGID Plain)</h1>
+        <span class="badge"><i data-lucide="sparkles" class="icon"></i>Copilot</span>
+      </div>
+      <div class="tabbar" role="tablist" aria-label="Scenari">
+        <button class="tab" data-persona="prospect">Prospect</button>
+        <button class="tab" data-persona="cliente">Cliente</button>
+        <button class="tab" data-persona="bundle">Cliente: Cambio + Switching</button>
+        <button class="tab" data-persona="cambio">Cambio offerta (stesso gestore)</button>
+      </div>
+    </header>
+
+    <!-- Stepper -->
+    <nav id="stepper" class="stepper cols-5" aria-label="Progresso"></nav>
+
+    <!-- === SCENARIO CAMBIO === -->
+    <section id="scene-cambio" class="hidden">
+      <!-- Step 1 -->
+      <div class="card p" data-step="1">
+        <h2>Seleziona offerta</h2>
+        <div class="space"></div>
+        <div class="note">Stai cambiando offerta con <b id="currentVendor">Il Tuo Gestore S.p.A.</b>. Nessuno switching verrà avviato.</div>
+        <div class="space"></div>
+        <div class="grid grid-2">
+          <div>
+            <h3>Identificativi (lock)</h3>
+            <div class="space"></div>
+            <label class="label">POD</label>
+            <input class="input" value="IT001E12345678" disabled>
+            <div class="hint">Fonte: contratto attivo</div>
+            <div class="space"></div>
+            <label class="label">PDR</label>
+            <input class="input" value="12345678901234" disabled>
+            <div class="hint">Fonte: contratto attivo</div>
+          </div>
+          <div>
+            <label class="label" for="product-cambio">Nuova offerta</label>
+            <select id="product-cambio" class="input">
+              <option>Family Flex EE+GAS</option>
+              <option>Premium EE</option>
+              <option>Gas Smart</option>
+            </select>
+            <div class="space"></div>
+            <div class="card p" style="background:#FAFAFA;border-color:#E5E7EB">
+              <div class="row" style="gap:6px;font-size:14px;font-weight:600"><i data-lucide="tag" class="icon"></i>Codice promozionale</div>
+              <div class="space"></div>
+              <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+                <div style="flex:1;min-width:220px">
+                  <label class="label" for="promo-cambio">Inserisci codice</label>
+                  <input id="promo-cambio" class="input" placeholder="Es. CAMP2025">
+                </div>
+                <button class="btn btn-secondary" id="applyPromoCambio">Applica</button>
+                <button class="btn btn-secondary hidden" id="clearPromoCambio">Rimuovi</button>
+              </div>
+              <div id="promoMsgCambio" class="muted" style="margin-top:6px"></div>
+            </div>
+            <div class="space"></div>
+            <div id="sepa-cambio" class="muted" style="opacity:.8">
+              <div class="row"><label class="label" for="iban-cambio">Domiciliazione (SEPA)</label><span class="badge hidden" id="sepaReqCambio">Obbligatoria</span></div>
+              <input id="iban-cambio" class="input" placeholder="IT60X0542811101000000123456" disabled>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions" style="justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary" data-next><i data-lucide="chevron-right" class="icon"></i>Riepilogo</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card p hidden" data-step="2">
+        <h2>Riepilogo & consenso</h2>
+        <div class="space"></div>
+        <div class="card p" style="background:#fff;border-color:#E5E7EB">
+          <h3>Cambio offerta (stesso gestore)</h3>
+          <ul>
+            <li><b>Gestore:</b> <span id="recapVendorCambio">Il Tuo Gestore S.p.A.</span></li>
+            <li><b>POD:</b> IT001E12345678</li>
+            <li><b>PDR:</b> 12345678901234</li>
+            <li><b>Nuova offerta:</b> <span id="recapProductCambio">Family Flex EE+GAS</span></li>
+            <li id="recapPromoCambio" class="hidden"><b>Promo:</b> <span></span></li>
+          </ul>
+        </div>
+        <div class="space"></div>
+        <div class="card p" style="background:#F5F5F5;border-color:#E5E7EB">
+          <h3>Consensi</h3>
+          <label class="row" style="align-items:flex-start">
+            <input type="checkbox" checked style="margin-top:4px">
+            <span>Accetto le condizioni della nuova offerta</span>
+          </label>
+        </div>
+        <div class="top-actions" style="justify-content:space-between;margin-top:12px;">
+          <button class="btn btn-secondary" data-prev><i data-lucide="chevron-left" class="icon"></i>Indietro</button>
+          <button class="btn btn-primary"><i data-lucide="check" class="icon"></i>Invia richiesta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- === SCENARI SWITCHING === -->
+    <section id="scene-main">
+      <!-- Step 1 -->
+      <div class="card p" data-step="1">
+        <h2>Carica bolletta</h2>
+        <div class="space"></div>
+        <p class="muted">L'AI estrae PDR/POD, venditore uscente, distributore, consumi, intestatario e indirizzo di fornitura.</p>
+        <div class="space"></div>
+        <div class="grid grid-2">
+          <div>
+            <label class="row" style="border:1px dashed var(--border);border-radius:12px;padding:16px;background:#fff;cursor:pointer">
+              <i data-lucide="upload" class="icon"></i>
+              <div style="flex:1">
+                <div>Trascina qui il file o <u>seleziona</u></div>
+                <div class="hint">Formati accettati: PDF, JPG, PNG</div>
+              </div>
+              <input id="file" type="file" style="display:none">
+            </label>
+            <div id="fileName" class="hint"></div>
+            <div class="space"></div>
+            <div class="card p">
+              <div class="row" style="gap:6px;font-weight:600"><span>Non hai la bolletta con te?</span><span class="badge">Fallback</span></div>
+              <div class="space"></div>
+              <p class="muted">Puoi procedere inserendo i dati minimi adesso oppure ricevere un link per completare più tardi.</p>
+              <div class="top-actions">
+                <button class="btn btn-secondary" id="btnNoBill">Procedi senza bolletta</button>
+                <button class="btn btn-secondary" id="btnMagicLink"><i data-lucide="link" class="icon"></i>Attiva fallback (completa dopo)</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="note">
+              <div class="row"><i data-lucide="wand-2" class="icon"></i><b>Come funziona</b></div>
+              <ul>
+                <li>Estrazione AI con livelli di confidenza</li>
+                <li>Campi sempre modificabili</li>
+                <li>Validazioni automatiche POD/PDR/CAP</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions" style="justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary" data-next><i data-lucide="chevron-right" class="icon"></i>Prosegui</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card p hidden" data-step="2">
+        <h2 id="step2Title">Riconoscimento AI</h2>
+        <div class="space"></div>
+        <p class="muted" id="step2Text">Rivedi i dati estratti. I campi con confidenza bassa sono evidenziati.</p>
+        <div class="space"></div>
+        <div id="lowConf" class="alert"><i data-lucide="alert-triangle" class="icon"></i><span> Consumi e distributore GAS con confidenza bassa: verifica i valori.</span></div>
+        <div class="space"></div>
+
+        <div class="grid grid-2">
+          <div>
+            <h3>Energia Elettrica</h3>
+            <div class="space"></div>
+            <label class="label">POD</label>
+            <input id="pod" class="input" value="IT001E12345678" placeholder="IT...">
+            <div class="hint">Formato previsto: IT + lettere + cifre</div>
+            <div class="space"></div>
+            <label class="label">Distributore</label>
+            <input class="input" value="e-distribuzione S.p.A.">
+            <div class="space"></div>
+            <div id="consEEwrap">
+              <label class="label">Consumo annuo</label>
+              <input class="input" value="2400 kWh" placeholder="kWh">
+            </div>
+          </div>
+          <div>
+            <h3>Gas Naturale</h3>
+            <div class="space"></div>
+            <label class="label">PDR</label>
+            <input id="pdr" class="input" value="12345678901234" placeholder="14 cifre">
+            <div class="hint">Il PDR è lungo 14 cifre</div>
+            <div class="space"></div>
+            <label class="label">Distributore</label>
+            <input class="input" value="Distributore Locale S.r.l.">
+            <div class="space"></div>
+            <div id="consGASwrap">
+              <label class="label">Consumo annuo</label>
+              <input class="input" value="1200 smc" placeholder="smc">
+            </div>
+          </div>
+        </div>
+
+        <div class="space"></div>
+        <label class="label">Venditore uscente</label>
+        <input class="input" value="Venditore Uscente S.p.A.">
+        <div class="space"></div>
+        <label class="label">Intestatario</label>
+        <input class="input" value="Mario Rossi">
+
+        <div class="grid grid-2" style="margin-top:12px;">
+          <div>
+            <label class="label" for="product">Prodotto/Offerta</label>
+            <select id="product" class="input">
+              <option>Family Flex EE+GAS</option>
+              <option>Premium EE</option>
+              <option>Gas Smart</option>
+            </select>
+            <div id="promoWarn" class="hint" style="color:var(--danger);display:none">La promo non si applica a questa offerta. Seleziona una delle offerte riservate.</div>
+          </div>
+          <div class="card p" style="background:#FAFAFA;border-color:#E5E7EB">
+            <div class="row" style="gap:6px;font-size:14px;font-weight:600"><i data-lucide="tag" class="icon"></i>Codice promozionale</div>
+            <div class="space"></div>
+            <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+              <div style="flex:1;min-width:220px">
+                <label class="label" for="promo">Inserisci codice</label>
+                <input id="promo" class="input" placeholder="Es. CAMP2025">
+              </div>
+              <button class="btn btn-secondary" id="applyPromo">Applica</button>
+              <button class="btn btn-secondary hidden" id="clearPromo">Rimuovi</button>
+            </div>
+            <div id="promoMsg" class="muted" style="margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div id="sepa" class="muted" style="margin-top:8px;opacity:.8">
+          <label class="label" for="iban">Domiciliazione (SEPA) <span class="badge hidden" id="sepaReq">Obbligatoria</span></label>
+          <input id="iban" class="input" placeholder="IT60X0542811101000000123456" disabled>
+        </div>
+
+        <div class="top-actions" style="justify-content:space-between;margin-top:16px;">
+          <button class="btn btn-secondary" data-prev><i data-lucide="chevron-left" class="icon"></i>Indietro</button>
+          <button class="btn btn-primary" data-next><i data-lucide="chevron-right" class="icon"></i>Avanti</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card p hidden" data-step="3">
+        <h2>Indirizzo smart</h2>
+        <div class="space"></div>
+        <p class="muted">Un solo campo. Il sistema scompone via, civico, CAP, comune e provincia e verifica coerenza CAP/Comune.</p>
+        <div class="space"></div>
+        <div class="row" style="align-items:stretch;gap:8px;flex-wrap:wrap">
+          <label class="sr-only" for="addr">Indirizzo completo</label>
+          <input id="addr" class="input" value="Via Roma 12, 20121 Milano (MI)" style="flex:1;min-width:280px">
+          <div class="top-actions">
+            <button class="btn btn-secondary" id="btnUseSupply">Usa fornitura</button>
+            <button class="btn btn-secondary" id="btnOther">Altro indirizzo</button>
+          </div>
+        </div>
+        <div class="hint">Suggerimenti appariranno mentre digiti (mock). Se CAP non coerente col Comune, verrà richiesto di correggerlo.</div>
+        <div class="top-actions" style="justify-content:space-between;margin-top:16px;">
+          <button class="btn btn-secondary" data-prev><i data-lucide="chevron-left" class="icon"></i>Indietro</button>
+          <button class="btn btn-primary" data-next><i data-lucide="chevron-right" class="icon"></i>Avanti</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="card p hidden" data-step="4">
+        <h2>Riepilogo & consenso</h2>
+        <div class="space"></div>
+
+        <div id="recapSingle" class="card p" style="background:#fff;border-color:#E5E7EB">
+          <h3>Switching</h3>
+          <ul>
+            <li><b>Servizi:</b> <span id="recapCommodity">EE+GAS</span></li>
+            <li><b>POD:</b> <span id="recapPOD">IT001E12345678</span></li>
+            <li><b>PDR:</b> <span id="recapPDR">12345678901234</span></li>
+            <li><b>Venditore uscente:</b> Venditore Uscente S.p.A.</li>
+            <li><b>Distributori:</b> EE e-distribuzione – GAS Distributore Locale</li>
+            <li><b>Indirizzo:</b> <span id="recapAddr">Via Roma 12, 20121 Milano (MI)</span></li>
+            <li><b>Offerta:</b> <span id="recapProduct">Family Flex EE+GAS</span></li>
+            <li id="recapPromo" class="hidden"><b>Promo:</b> <span></span></li>
+          </ul>
+        </div>
+
+        <div id="recapBundle" class="hidden" style="display:grid;gap:12px;grid-template-columns:1fr; }
+        @media(min-width:900px){ grid-template-columns:1fr 1fr;}">
+          <div class="card p">
+            <h3>Cambio offerta – GAS</h3>
+            <ul>
+              <li><b>PDR:</b> 12345678901234</li>
+              <li><b>Distributore:</b> Distributore Locale</li>
+              <li><b>Offerta:</b> <span class="bundleProduct">Family Flex EE+GAS</span></li>
+            </ul>
+          </div>
+          <div class="card p">
+            <h3>Switching – EE</h3>
+            <ul>
+              <li><b>POD:</b> IT001E12345678</li>
+              <li><b>Distributore:</b> e-distribuzione</li>
+              <li><b>Offerta:</b> <span class="bundleProduct">Family Flex EE+GAS</span></li>
+              <li class="hint">Nota: un identificativo è già a bordo dal contratto attivo; l'altro proviene da bolletta o inserimento manuale.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space"></div>
+        <div class="card p" style="background:#F5F5F5;border-color:#E5E7EB">
+          <h3>Consensi</h3>
+          <label class="row" style="align-items:flex-start">
+            <input type="checkbox" checked style="margin-top:4px">
+            <span>Accetto contratto e modulistica obbligatoria</span>
+          </label>
+        </div>
+
+        <div class="top-actions" style="justify-content:space-between;margin-top:12px;">
+          <button class="btn btn-secondary" data-prev><i data-lucide="chevron-left" class="icon"></i>Indietro</button>
+          <div class="top-actions">
+            <button class="btn btn-primary hidden" id="btnToOnboarding"><i data-lucide="chevron-right" class="icon"></i>Vai a Onboarding</button>
+            <button class="btn btn-primary" id="btnSendNow"><i data-lucide="check" class="icon"></i>Invia richiesta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="card p hidden" data-step="5">
+        <h2>Onboarding rapido & invio</h2>
+        <div class="space"></div>
+        <p class="muted">Crea l'account per monitorare la pratica. Se hai attivato il <b>fallback</b>, riceverai un link per caricare la bolletta dopo.</p>
+        <div class="space"></div>
+        <div class="grid grid-2">
+          <div>
+            <label class="label">Nome</label>
+            <input class="input" value="Mario">
+          </div>
+          <div>
+            <label class="label">Cognome</label>
+            <input class="input" value="Rossi">
+          </div>
+          <div>
+            <label class="label">Codice Fiscale / P.IVA</label>
+            <input class="input" value="RSSMRA80A01F205X">
+          </div>
+          <div>
+            <label class="label">Email</label>
+            <input class="input" type="email" value="mario.rossi@example.com">
+          </div>
+          <div style="grid-column:1/-1">
+            <label class="label">Password</label>
+            <input class="input" type="password" placeholder="Min. 8 caratteri">
+          </div>
+        </div>
+
+        <div class="card p" style="background:#fff;border-color:#E5E7EB;margin-top:12px">
+          <div style="font-weight:600">Completa dopo (Fallback)</div>
+          <div class="space"></div>
+          <div class="grid grid-2">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="flex:1">
+                <label class="label">Promemoria</label>
+                <input class="input" placeholder="Es. oggi 18:00 o domani mattina">
+              </div>
+              <button class="btn btn-secondary"><i data-lucide="bell" class="icon"></i>Imposta promemoria</button>
+            </div>
+            <div>
+              <label class="label">Telefono (SMS opz.)</label>
+              <input class="input" placeholder="+39 3xx...">
+            </div>
+          </div>
+          <div class="space"></div>
+          <div class="top-actions">
+            <button class="btn btn-secondary"><i data-lucide="link" class="icon"></i>Invia magic link per caricare la bolletta</button>
+          </div>
+          <div class="hint">La pratica resterà in stato "In attesa documento" finché non alleghi il file.</div>
+        </div>
+
+        <div class="row" style="align-items:flex-start;margin-top:12px">
+          <input type="checkbox" checked style="margin-top:4px">
+          <span>Acconsento al trattamento dei dati per la creazione dell'account</span>
+        </div>
+
+        <div class="top-actions" style="justify-content:space-between;margin-top:12px;">
+          <button class="btn btn-secondary" data-prev><i data-lucide="chevron-left" class="icon"></i>Indietro</button>
+          <button class="btn btn-primary"><i data-lucide="mail-check" class="icon"></i>Crea account & invia richiesta</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      persona: 'prospect',
+      step: 1,
+      noBill: false,
+      promo: { valid:false, code:'', allowed:[], discount:'', name:'' }
+    };
+
+    const stepper = document.getElementById('stepper');
+    const tabs = document.querySelectorAll('[data-persona]');
+    const scenes = { cambio: document.getElementById('scene-cambio'), main: document.getElementById('scene-main') };
+
+    function stepsForPersona(){
+      if(state.persona==='cambio') return ['Seleziona offerta','Riepilogo & consenso'];
+      const base = ['Carica bolletta','Riconoscimento AI / Dati minimi','Indirizzo','Riepilogo & consenso'];
+      return state.persona==='prospect' ? [...base,'Onboarding rapido & invio'] : base;
+    }
+
+    function renderStepper(){
+      const steps = stepsForPersona();
+      stepper.innerHTML='';
+      stepper.className = 'stepper ' + (steps.length===2 ? 'cols-4':'cols-5');
+      steps.forEach((label,i)=>{
+        const el = document.createElement('div');
+        el.className = 'step ' + (state.step===i+1 ? 'current':'');
+        el.innerHTML = '<div class="icon" data-lucide="'+(state.step>i+1?'check':'circle')+'"></div><span style="font-size:14px">'+label+'</span>';
+        stepper.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    function showScene(){
+      const isCambio = state.persona==='cambio';
+      scenes.cambio.classList.toggle('hidden', !isCambio);
+      scenes.main.classList.toggle('hidden', isCambio);
+      const max = stepsForPersona().length;
+      if(state.step>max) state.step=max;
+      document.querySelectorAll('[data-step]').forEach(el=>{
+        const idx = parseInt(el.getAttribute('data-step'),10);
+        el.classList.toggle('hidden', idx!==state.step);
+      });
+      renderStepper();
+      updateContextualUI();
+      tabs.forEach(b=>b.classList.toggle('active', b.getAttribute('data-persona')===state.persona));
+    }
+
+    function nextStep(){ state.step=Math.min(state.step+1, stepsForPersona().length); showScene(); }
+    function prevStep(){ state.step=Math.max(state.step-1, 1); showScene(); }
+
+    document.addEventListener('click', (e)=>{
+      const n = e.target.closest('[data-next]'); if(n){ nextStep(); }
+      const p = e.target.closest('[data-prev]'); if(p){ prevStep(); }
+    });
+
+    tabs.forEach(btn=>btn.addEventListener('click', ()=>{ state.persona=btn.getAttribute('data-persona'); state.step=1; state.noBill=false; showScene(); }));
+
+    // Upload
+    const file = document.getElementById('file');
+    file?.addEventListener('change', (e)=>{
+      const f = e.target.files?.[0];
+      document.getElementById('fileName').textContent = f ? 'Selezionato: '+f.name : '';
+      state.noBill=false;
+    });
+    document.getElementById('btnNoBill')?.addEventListener('click', ()=>{
+      state.noBill=true;
+      nextStep();
+    });
+    document.getElementById('btnMagicLink')?.addEventListener('click', ()=>{
+      state.noBill=true;
+      const max = stepsForPersona().length;
+      state.step = (state.persona==='prospect') ? max : 4;
+      showScene();
+      alert('Simulazione: invieremo un magic link all’email inserita per completare l’upload della bolletta.');
+    });
+
+    // Address helpers
+    document.getElementById('btnUseSupply')?.addEventListener('click', ()=>{
+      document.getElementById('addr').value='Via Roma 12, 20121 Milano (MI)';
+    });
+    document.getElementById('btnOther')?.addEventListener('click', ()=>{
+      document.getElementById('addr').value='';
+    });
+
+    // SEPA requirements
+    function sepaCheck(selectEl, reqBadgeEl, ibanEl, wrapEl){
+      if(!selectEl) return;
+      const val = selectEl.value || '';
+      const required = /EE\+GAS|Premium/i.test(val);
+      if(reqBadgeEl) reqBadgeEl.classList.toggle('hidden', !required);
+      if(ibanEl) ibanEl.disabled = !required;
+      if(wrapEl) wrapEl.style.opacity = required ? '1' : '.6';
+    }
+    const productMain = document.getElementById('product');
+    const sepaReq = document.getElementById('sepaReq');
+    const iban = document.getElementById('iban');
+    const sepaWrap = document.getElementById('sepa');
+    productMain?.addEventListener('change', ()=>{ sepaCheck(productMain,sepaReq,iban,sepaWrap); applyPromoConstraints(); });
+
+    const productCambio = document.getElementById('product-cambio');
+    const sepaReqCambio = document.getElementById('sepaReqCambio');
+    const ibanCambio = document.getElementById('iban-cambio');
+    const sepaWrapCambio = document.getElementById('sepa-cambio');
+    productCambio?.addEventListener('change', ()=>{ sepaCheck(productCambio,sepaReqCambio,ibanCambio,sepaWrapCambio); });
+
+    // Promo logic
+    function normalizeCode(s){ return (s||'').trim().toUpperCase(); }
+    function promoDetails(code){
+      if(['ENERGY10','CAMP2025','FRIENDS10'].includes(code)){
+        return { valid:true, discount:'Sconto 10% per 12 mesi', allowed:['Family Flex EE+GAS','Premium EE'], name: code==='CAMP2025'?'Promo Campagna Energia Settembre':'Promo Riservata' };
+      }
+      return { valid:false };
+    }
+
+    // Promo main
+    const promoInput = document.getElementById('promo');
+    const promoMsg = document.getElementById('promoMsg');
+    const promoWarn = document.getElementById('promoWarn');
+    const btnApplyPromo = document.getElementById('applyPromo');
+    const btnClearPromo = document.getElementById('clearPromo');
+    btnApplyPromo?.addEventListener('click', ()=>{
+      const code = normalizeCode(promoInput.value);
+      const det = promoDetails(code);
+      if(det.valid){
+        state.promo={code,valid:true,allowed:det.allowed,discount:det.discount,name:det.name};
+        promoMsg.innerHTML = '<span class="badge">Promo attiva</span> '+det.name+' – '+det.discount+'<div class="hint">Offerte riservate: '+det.allowed.join(', ')+'</div>';
+        btnClearPromo.classList.remove('hidden');
+        // Align product
+        if(productMain && !det.allowed.includes(productMain.value)) productMain.value = det.allowed[0];
+        applyPromoConstraints();
+      }else{
+        state.promo={code,valid:false,allowed:[],discount:'',name:''};
+        promoMsg.innerHTML = '<span style="color:var(--danger)">Codice non valido o scaduto. Controlla e riprova.</span>';
+        btnClearPromo.classList.add('hidden');
+        promoWarn.style.display='none';
+        document.getElementById('recapPromo')?.classList.add('hidden');
+      }
+    });
+    btnClearPromo?.addEventListener('click', ()=>{
+      state.promo={code:'',valid:false,allowed:[],discount:'',name:''};
+      promoInput.value=''; promoMsg.textContent=''; promoWarn.style.display='none'; btnClearPromo.classList.add('hidden');
+      document.getElementById('recapPromo')?.classList.add('hidden');
+    });
+    function applyPromoConstraints(){
+      if(!state.promo.valid){ promoWarn.style.display='none'; return; }
+      const ok = state.promo.allowed.includes(productMain.value);
+      promoWarn.style.display = ok ? 'none':'block';
+      const rec = document.getElementById('recapPromo'); 
+      if(rec){ 
+        rec.classList.remove('hidden'); 
+        const span = rec.querySelector('span'); 
+        if(span){ span.textContent = (state.promo.name||'Promo')+' – '+state.promo.discount+' (offerte riservate: '+state.promo.allowed.join(', ')+')'; } 
+      }
+    }
+
+    // Promo cambio
+    const promoInputCambio = document.getElementById('promo-cambio');
+    const promoMsgCambio = document.getElementById('promoMsgCambio');
+    const btnApplyPromoCambio = document.getElementById('applyPromoCambio');
+    const btnClearPromoCambio = document.getElementById('clearPromoCambio');
+    const recapPromoCambio = document.getElementById('recapPromoCambio');
+    const recapPromoCambioSpan = recapPromoCambio?.querySelector('span');
+    btnApplyPromoCambio?.addEventListener('click', ()=>{
+      const code = normalizeCode(promoInputCambio.value);
+      const det = promoDetails(code);
+      if(det.valid){
+        promoMsgCambio.innerHTML = '<span class="badge">Promo attiva</span> '+det.name+' – '+det.discount+'<div class="hint">Offerte riservate: '+det.allowed.join(', ')+'</div>';
+        btnClearPromoCambio.classList.remove('hidden');
+        recapPromoCambio.classList.remove('hidden');
+        if(recapPromoCambioSpan) recapPromoCambioSpan.textContent = (det.name||'Promo')+' – '+det.discount+' (offerte riservate: '+det.allowed.join(', ')+')';
+        if(productCambio && !det.allowed.includes(productCambio.value)) productCambio.value = det.allowed[0];
+      } else {
+        promoMsgCambio.innerHTML = '<span style="color:var(--danger)">Codice non valido o scaduto. Controlla e riprova.</span>';
+        btnClearPromoCambio.classList.add('hidden');
+        recapPromoCambio.classList.add('hidden');
+      }
+    });
+    btnClearPromoCambio?.addEventListener('click', ()=>{
+      promoInputCambio.value=''; promoMsgCambio.textContent=''; recapPromoCambio.classList.add('hidden'); btnClearPromoCambio.classList.add('hidden');
+    });
+
+    function updateContextualUI(){
+      // Step 2 labels based on fallback
+      const t = document.getElementById('step2Title');
+      const txt = document.getElementById('step2Text');
+      const low = document.getElementById('lowConf');
+      const consEE = document.getElementById('consEEwrap');
+      const consG = document.getElementById('consGASwrap');
+      if(state.persona!=='cambio'){
+        if(state.noBill){ t.textContent='Dati minimi (fallback)'; txt.textContent='Inserisci i dati essenziali. Potrai caricare la bolletta più tardi tramite link.'; low.classList.add('hidden'); consEE?.classList.add('hidden'); consG?.classList.add('hidden'); }
+        else { t.textContent='Riconoscimento AI'; txt.textContent='Rivedi i dati estratti. I campi con confidenza bassa sono evidenziati.'; low.classList.remove('hidden'); consEE?.classList.remove('hidden'); consG?.classList.remove('hidden'); }
+      }
+      // Bundle recaps
+      const isBundle = state.persona==='bundle';
+      document.getElementById('recapBundle').classList.toggle('hidden', !isBundle);
+      document.getElementById('recapSingle').classList.toggle('hidden', isBundle);
+      // Prospect onboarding at step 4
+      const toOnb = document.getElementById('btnToOnboarding');
+      const sendNow = document.getElementById('btnSendNow');
+      if(toOnb && sendNow){
+        const prospect = state.persona==='prospect';
+        toOnb.classList.toggle('hidden', !(prospect && state.step===4));
+        sendNow.classList.toggle('hidden', prospect);
+      }
+      // Initial SEPA check
+      sepaCheck(productMain,sepaReq,iban,sepaWrap);
+      sepaCheck(productCambio,sepaReqCambio,ibanCambio,sepaWrapCambio);
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      lucide.createIcons();
+      renderStepper();
+      showScene();
+    });
+  </script>
+</body>
+</html>
